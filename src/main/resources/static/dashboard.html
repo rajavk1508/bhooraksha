@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bhooraksha – Dashboard</title>
+    <link rel="stylesheet" href="css/style.css?v=16">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.draw/1.0.4/leaflet.draw.css" />
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="dashboard-layout">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo-mini" style="background:transparent; overflow:hidden;"><img src="assets/logo.jpg" alt="Logo" style="width:100%; height:100%; object-fit:cover;"></div>
+                <h2 data-i18n="brand_name">Bhooraksha</h2>
+            </div>
+            <ul class="nav-links">
+                <li class="active" data-target="dashboardSection">
+                    <a href="#"><i class="fas fa-home"></i> <span data-i18n="dash_title">Dashboard</span></a>
+                </li>
+                <li data-target="mapSection">
+                    <a href="#"><i class="fas fa-map"></i> <span data-i18n="map_view">Map View</span></a>
+                </li>
+                <li data-target="documentsSection">
+                    <a href="#"><i class="fas fa-file-alt"></i> <span data-i18n="documents">Documents</span></a>
+                </li>
+                <li data-target="searchSection">
+                    <a href="#"><i class="fas fa-search"></i> <span data-i18n="search_lands">Search Lands</span></a>
+                </li>
+                <li data-target="legalSection">
+                    <a href="#"><i class="fas fa-balance-scale"></i> <span data-i18n="legal_rights">Legal Rights</span></a>
+                </li>
+                <li data-target="adminSection" id="adminNav" class="hidden">
+                    <a href="#" style="color:var(--warning);"><i class="fas fa-user-shield"></i> <span data-i18n="admin_panel">Admin Panel</span></a>
+                </li>
+                <li>
+                    <a href="index.html" class="text-danger"><i class="fas fa-sign-out-alt"></i> <span data-i18n="logout">Logout</span></a>
+                </li>
+            </ul>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="top-header">
+                <div class="header-left">
+                    <h3 id="sectionTitle" data-i18n="dash_title">Dashboard Overview</h3>
+                </div>
+                <div class="header-right">
+                    <div class="lang-switcher dashboard-lang">
+                        <button onclick="setLanguage('en')" class="active" id="lang-en">EN</button>
+                        <button onclick="setLanguage('te')" id="lang-te">తెలు</button>
+                        <button onclick="setLanguage('hi')" id="lang-hi">हिंदी</button>
+                    </div>
+                    <div class="theme-toggle" id="themeToggle"><i class="fas fa-moon"></i></div>
+                    <div class="user-profile">
+                        <div class="user-avatar"><i class="fas fa-user"></i></div>
+                        <span id="profileName">Loading...</span>
+                    </div>
+                </div>
+            </header>
+
+            <div class="content-area">
+                <!-- Dashboard Section -->
+                <section id="dashboardSection" class="content-section anim-fade-up">
+                    <div class="stats-grid">
+                        <div class="stat-card anim-pop-in delay-1" style="cursor:pointer;" onclick="handleStatClick('total')" title="View Total Lands">
+                            <div class="stat-icon bg-green"><i class="fas fa-layer-group"></i></div>
+                            <div class="stat-info">
+                                <h3 data-i18n="total_lands">Total Lands</h3>
+                                <p>1,245</p>
+                            </div>
+                        </div>
+                        <div class="stat-card anim-pop-in delay-2" style="cursor:pointer;" onclick="handleStatClick('approved')" title="View Approved Lands">
+                            <div class="stat-icon bg-brown"><i class="fas fa-check-circle"></i></div>
+                            <div class="stat-info">
+                                <h3 data-i18n="approved_lands">Approved</h3>
+                                <p>890</p>
+                            </div>
+                        </div>
+                        <div class="stat-card anim-pop-in delay-3" style="cursor:pointer;" onclick="handleStatClick('pending')" title="View Pending Lands">
+                            <div class="stat-icon bg-orange"><i class="fas fa-clock"></i></div>
+                            <div class="stat-info">
+                                <h3 data-i18n="pending_lands">Pending</h3>
+                                <p>355</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="charts-container anim-fade-up delay-4">
+                        <div class="chart-box">
+                            <h4 data-i18n="registration_trends" style="margin-bottom:15px; color:var(--text-dark);">Registration Trends</h4>
+                            <div class="canvas-wrapper"><canvas id="trendChart"></canvas></div>
+                        </div>
+                        <div class="chart-box">
+                            <h4 data-i18n="status_distribution" style="margin-bottom:15px; color:var(--text-dark);">Status Distribution</h4>
+                            <div class="canvas-wrapper"><canvas id="statusChart"></canvas></div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Map Section -->
+                <section id="mapSection" class="content-section hidden anim-fade-up" style="height: 100%;">
+                    <div class="map-container anim-pop-in delay-1">
+                        <div class="land-list">
+                            <div class="land-list-header">
+                                <h3 data-i18n="your_lands">Your Lands</h3>
+                                <button id="addLandBtn" class="btn btn-primary" style="margin-top:10px; padding:8px;" data-i18n="mark_new_land">+ Mark New Land</button>
+                            </div>
+                            <div class="land-items" id="landListContainer">
+                                <!-- Populated by JS -->
+                            </div>
+                        </div>
+                        <div id="map">
+                            <!-- Google Maps Style UI Overlays -->
+                            <div class="map-search-box">
+                                <i class="fas fa-search"></i>
+                                <input type="text" id="mapSearchInput" placeholder="Search location or land title...">
+                            </div>
+                            <button class="map-locate-btn" id="mapLocateBtn" title="Show My Location">
+                                <i class="fas fa-location-arrow"></i>
+                            </button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Documents Section -->
+                <section id="documentsSection" class="content-section hidden anim-fade-up">
+                    <h2 data-i18n="my_documents">My Documents</h2>
+                    <p>Upload and manage your identity and land proof documents here.</p>
+                    <div id="dropZone" style="margin-top:20px; background:var(--bg-light); padding:40px; border-radius:20px; border:2px dashed var(--primary-green); text-align:center; transition:0.3s; cursor:pointer;" onmouseover="this.style.background='rgba(46,125,50,0.05)'" onmouseout="this.style.background='var(--bg-light)'">
+                        <i class="fas fa-cloud-upload-alt fa-4x" style="color:var(--primary-green); margin-bottom:15px;"></i>
+                        <p data-i18n="doc_upload_hint" style="font-size:18px; font-weight:500;">Drag & Drop files here or click to browse.</p>
+                        <p style="font-size:14px; color:var(--text-dark); margin-top:10px;"><em data-i18n="doc_upload_note">Note: Please upload valid legal documents (Supported formats: PDF, PNG, JPG).</em></p>
+                        <input type="file" id="fileInput" multiple accept=".pdf,.png,.jpg,.jpeg" class="hidden" style="display:none;">
+                    </div>
+                    <div id="fileList" style="margin-top:20px; display:flex; flex-direction:column; gap:10px;"></div>
+                </section>
+
+                <!-- Search Lands Section -->
+                <section id="searchSection" class="content-section hidden anim-fade-up">
+                    <h2><i class="fas fa-search" style="margin-right:10px; color:var(--primary-green);"></i><span data-i18n="search_section_title">Search Lands</span></h2>
+                    <p data-i18n="search_section_desc" style="margin-top:5px; color:#888;">Find approved lands, view their location on the map, and access all related documents.</p>
+
+                    <!-- Search Bar -->
+                    <div class="search-bar-wrapper" style="margin-top:25px;">
+                        <div style="display:flex; gap:12px; align-items:center;">
+                            <div style="flex:1; position:relative;">
+                                <i class="fas fa-search" style="position:absolute; left:18px; top:50%; transform:translateY(-50%); color:#888; font-size:16px;"></i>
+                                <input type="text" id="landSearchInput" data-i18n-placeholder="search_placeholder" placeholder="Search by land title, region, or keyword..."
+                                    style="width:100%; padding:16px 18px 16px 48px; border:2px solid var(--border-color); border-radius:16px; font-size:16px; background:var(--card-bg); color:var(--text-dark); transition:all 0.3s; outline:none; font-family:'Outfit',sans-serif;">
+                            </div>
+                            <button id="landSearchBtn" class="btn btn-primary" style="width:auto; padding:16px 30px; border-radius:16px; font-size:16px; white-space:nowrap;">
+                                <i class="fas fa-search" style="margin-right:8px;"></i><span data-i18n="search_btn">Search</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Search Results Area -->
+                    <div id="searchResults" style="margin-top:25px;">
+                        <!-- Default empty state -->
+                        <div id="searchEmptyState" style="text-align:center; padding:60px 20px; color:#888;">
+                            <i class="fas fa-map-marked-alt" style="font-size:64px; color:var(--border-color); margin-bottom:20px; display:block;"></i>
+                            <h3 data-i18n="search_empty_title" style="color:var(--text-dark); font-weight:600;">Search for land records</h3>
+                            <p data-i18n="search_empty_hint" style="margin-top:8px;">Enter a keyword like "Forest", "Agricultural", or "Community" to find land records.</p>
+                        </div>
+
+                        <!-- Results List (hidden until search) -->
+                        <div id="searchResultsList" style="display:none; display:flex; flex-direction:column; gap:15px;"></div>
+                    </div>
+
+                    <!-- Land Detail Modal (shown when a result is clicked) -->
+                    <div id="landDetailPanel" style="display:none; margin-top:25px;">
+                        <div style="display:flex; gap:20px; flex-wrap:wrap;">
+                            <!-- Left: Map Preview -->
+                            <div style="flex:1; min-width:320px;">
+                                <div style="background:var(--card-bg); border-radius:20px; overflow:hidden; border:1px solid var(--border-color); box-shadow:0 10px 30px rgba(0,0,0,0.05);">
+                                    <div style="padding:20px; border-bottom:1px solid var(--border-color); display:flex; justify-content:space-between; align-items:center;">
+                                        <h3 style="color:var(--text-dark); font-size:16px;"><i class="fas fa-map-pin" style="color:var(--primary-green); margin-right:8px;"></i><span data-i18n="land_location">Land Location</span></h3>
+                                        <button onclick="window.openInMainMap()" class="btn btn-primary" style="width:auto; padding:8px 16px; font-size:12px; border-radius:10px;">
+                                            <i class="fas fa-expand" style="margin-right:5px;"></i><span data-i18n="open_full_map">Open Full Map</span>
+                                        </button>
+                                    </div>
+                                    <div id="searchMiniMap" style="height:350px; width:100%;"></div>
+                                </div>
+                            </div>
+
+                            <!-- Right: Land Details + Documents -->
+                            <div style="flex:1; min-width:320px; display:flex; flex-direction:column; gap:15px;">
+                                <!-- Land Info Card -->
+                                <div style="background:var(--card-bg); border-radius:20px; padding:25px; border:1px solid var(--border-color); box-shadow:0 10px 30px rgba(0,0,0,0.05);">
+                                    <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:15px;">
+                                        <h3 id="detailTitle" style="color:var(--text-dark); font-size:20px; font-weight:700;"></h3>
+                                        <span id="detailStatusBadge" style="padding:6px 14px; border-radius:20px; font-size:12px; font-weight:600;"></span>
+                                    </div>
+                                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:15px; margin-top:15px;">
+                                        <div>
+                                            <p data-i18n="area_label" style="font-size:12px; color:#888; text-transform:uppercase; letter-spacing:1px;">Area</p>
+                                            <p id="detailArea" style="font-size:18px; font-weight:600; color:var(--text-dark); margin-top:4px;"></p>
+                                        </div>
+                                        <div>
+                                            <p data-i18n="owner_label" style="font-size:12px; color:#888; text-transform:uppercase; letter-spacing:1px;">Owner</p>
+                                            <p id="detailOwner" style="font-size:18px; font-weight:600; color:var(--text-dark); margin-top:4px;"></p>
+                                        </div>
+                                        <div style="grid-column:span 2;">
+                                            <p data-i18n="description_label" style="font-size:12px; color:#888; text-transform:uppercase; letter-spacing:1px;">Description</p>
+                                            <p id="detailDescription" style="font-size:14px; color:var(--text-dark); margin-top:4px; line-height:1.6;"></p>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Associated Documents Card -->
+                                <div style="background:var(--card-bg); border-radius:20px; padding:25px; border:1px solid var(--border-color); box-shadow:0 10px 30px rgba(0,0,0,0.05); flex:1;">
+                                    <h3 style="color:var(--text-dark); font-size:16px; margin-bottom:15px;"><i class="fas fa-folder-open" style="color:var(--primary-orange); margin-right:8px;"></i><span data-i18n="assoc_docs">Associated Documents</span></h3>
+                                    <div id="detailDocuments" style="display:flex; flex-direction:column; gap:10px;"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Back Button -->
+                        <button onclick="window.closeDetailPanel()" class="btn btn-demo" style="margin-top:20px; width:auto; padding:12px 30px; border-radius:14px; font-size:14px;">
+                            <i class="fas fa-arrow-left" style="margin-right:8px;"></i><span data-i18n="back_to_results">Back to Results</span>
+                        </button>
+                    </div>
+                </section>
+
+                <!-- Legal Rights Section -->
+                <section id="legalSection" class="content-section hidden anim-fade-up" style="position: relative; overflow: hidden; min-height: 500px;">
+                    
+                    <!-- Grid View Container -->
+                    <div id="legalGridContainer" style="transition: opacity 0.3s, transform 0.3s;">
+                        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:15px;">
+                            <h2 data-i18n="know_your_rights">Know Your Rights</h2>
+                            <div style="position:relative; max-width:300px; width:100%;">
+                                <i class="fas fa-search" style="position:absolute; left:15px; top:50%; transform:translateY(-50%); color:#888;"></i>
+                                <input type="text" id="rightsSearchInput" data-i18n-placeholder="search_rights" placeholder="Search rights..." style="width:100%; padding:12px 15px 12px 40px; border-radius:12px; border:2px solid var(--border-color); outline:none; font-family:'Outfit',sans-serif; background:var(--card-bg); color:var(--text-dark);">
+                            </div>
+                        </div>
+                        <div class="stats-grid" id="rightsGrid" style="margin-top:25px; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));">
+                            <!-- Populated dynamically by JS -->
+                        </div>
+                    </div>
+
+                    <!-- Right Detail Full Page Container -->
+                    <div id="rightDetailContainer" style="display:none; opacity:0; transform:translateX(50px); transition: opacity 0.4s ease-out, transform 0.4s ease-out; position:absolute; top:0; left:0; width:100%; height:100%; background:var(--bg-light); z-index:10; overflow-y:auto; padding-bottom:30px;">
+                        <div style="background:var(--card-bg); border-radius:20px; box-shadow:0 10px 30px rgba(0,0,0,0.05); border:1px solid var(--border-color); overflow:hidden;">
+                            <!-- Header -->
+                            <div style="padding:20px 30px; border-bottom:1px solid var(--border-color); display:flex; justify-content:space-between; align-items:flex-start; position:sticky; top:0; background:var(--card-bg); z-index:11;">
+                                <div style="flex:1;">
+                                    <button onclick="closeRightDetail()" class="btn btn-demo" style="width:auto; padding:8px 16px; border-radius:10px; font-size:14px; margin-bottom:15px; display:inline-flex; align-items:center; gap:8px;">
+                                        <i class="fas fa-arrow-left"></i> <span data-i18n="back_to_rights">Back to Grid</span>
+                                    </button>
+                                    <h2 id="modalRightTitle" style="color:var(--text-dark); margin:0 0 10px 0; font-size:28px; display:flex; align-items:center; gap:12px; line-height:1.2;"></h2>
+                                    <span id="modalRightDate" style="background:rgba(25,118,210,0.1); color:#1976D2; padding:5px 12px; border-radius:20px; font-size:13px; font-weight:700;"></span>
+                                </div>
+                            </div>
+                            <!-- Body -->
+                            <div style="padding:30px; display:flex; flex-direction:column; gap:25px;">
+                                <div style="background:var(--bg-light); padding:25px; border-radius:15px; border:1px solid var(--border-color); transition:transform 0.3s; cursor:default;" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform='none'">
+                                    <h4 style="color:var(--text-dark); font-size:18px; margin-bottom:12px; display:flex; align-items:center; gap:10px;"><i class="fas fa-book-open" style="color:var(--primary-green); font-size:20px;"></i> <span data-i18n="detail_desc">Detailed Description</span></h4>
+                                    <p id="modalRightDesc" style="color:#555; line-height:1.7; font-size:15px; margin:0;"></p>
+                                </div>
+                                
+                                <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap:20px;">
+                                    <div style="background:var(--bg-light); padding:25px; border-radius:15px; border:1px solid var(--border-color); transition:transform 0.3s; cursor:default;" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform='none'">
+                                        <h4 style="color:var(--text-dark); font-size:18px; margin-bottom:12px; display:flex; align-items:center; gap:10px;"><i class="fas fa-lightbulb" style="color:#FBC02D; font-size:20px;"></i> <span data-i18n="suggestions">Suggestions</span></h4>
+                                        <p id="modalRightSuggestions" style="color:#555; line-height:1.7; font-size:15px; margin:0;"></p>
+                                    </div>
+                                    <div style="background:var(--bg-light); padding:25px; border-radius:15px; border:1px solid var(--border-color); transition:transform 0.3s; cursor:default;" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform='none'">
+                                        <h4 style="color:var(--text-dark); font-size:18px; margin-bottom:12px; display:flex; align-items:center; gap:10px;"><i class="fas fa-clipboard-list" style="color:#8E24AA; font-size:20px;"></i> <span data-i18n="examples">Examples</span></h4>
+                                        <p id="modalRightExamples" style="color:#555; line-height:1.7; font-size:15px; margin:0;"></p>
+                                    </div>
+                                </div>
+
+                                <div style="background:rgba(211,47,47,0.03); padding:25px; border-radius:15px; border:1px solid rgba(211,47,47,0.1); border-left:5px solid #D32F2F; transition:transform 0.3s; cursor:default;" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform='none'">
+                                    <h4 style="color:#D32F2F; font-size:18px; margin-bottom:12px; display:flex; align-items:center; gap:10px;"><i class="fas fa-exclamation-triangle" style="font-size:20px;"></i> <span data-i18n="prob_sol">Problem & Solutions</span></h4>
+                                    <p id="modalRightProbSol" style="color:#555; line-height:1.7; font-size:15px; margin:0;"></p>
+                                </div>
+
+                                <div style="background:rgba(56,142,60,0.03); padding:25px; border-radius:15px; border:1px solid rgba(56,142,60,0.1); border-left:5px solid #388E3C; transition:transform 0.3s; cursor:default;" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform='none'">
+                                    <h4 style="color:#388E3C; font-size:18px; margin-bottom:12px; display:flex; align-items:center; gap:10px;"><i class="fas fa-chart-line" style="font-size:20px;"></i> <span data-i18n="impact">Impact</span></h4>
+                                    <p id="modalRightImpact" style="color:#555; line-height:1.7; font-size:15px; margin:0;"></p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Admin Section -->
+                <section id="adminSection" class="content-section hidden anim-fade-up">
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:15px; margin-bottom: 25px;">
+                        <h2 data-i18n="admin_panel_title" style="color:var(--warning); margin:0;">Admin Approval Panel</h2>
+                        <div style="display:flex; gap:10px;">
+                            <button class="btn btn-primary" style="padding:8px 16px; font-size:14px; width:auto;" onclick="document.getElementById('pendingLandsSection').scrollIntoView({behavior:'smooth'})">
+                                <i class="fas fa-clock" style="margin-right:5px;"></i> Pending
+                            </button>
+                            <button class="btn btn-demo" style="padding:8px 16px; font-size:14px; width:auto; background:var(--success); color:white;" onclick="document.getElementById('approvedLandsSection').scrollIntoView({behavior:'smooth'})">
+                                <i class="fas fa-check-double" style="margin-right:5px;"></i> Approved
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="pendingLandsSection" style="margin-top:25px; background:var(--card-bg); padding:25px; border-radius:15px; box-shadow:0 10px 20px rgba(0,0,0,0.02); border:1px solid var(--border-color);">
+                        <table style="width:100%; text-align:left; border-collapse: collapse;">
+                            <thead>
+                                <tr style="border-bottom: 2px solid var(--border-color);">
+                                    <th data-i18n="col_user" style="padding:10px;">User</th>
+                                    <th data-i18n="col_land_title" style="padding:10px;">Land Title</th>
+                                    <th data-i18n="col_area" style="padding:10px;">Area</th>
+                                    <th data-i18n="col_action" style="padding:10px;">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="adminTableBody">
+                                <tr>
+                                    <td style="padding:15px; border-bottom:1px solid var(--border-color);">Ramu Tribal</td>
+                                    <td style="padding:15px; border-bottom:1px solid var(--border-color);">Agricultural Patch B</td>
+                                    <td style="padding:15px; border-bottom:1px solid var(--border-color);">2.1 Acres</td>
+                                    <td style="padding:15px; border-bottom:1px solid var(--border-color);">
+                                        <button class="btn btn-primary" data-i18n="approve_btn" style="padding:5px 10px; font-size:12px; width:auto; display:inline-block;" onclick="alert('Approved!')">Approve</button>
+                                        <button class="btn btn-demo" data-i18n="reject_btn" style="padding:5px 10px; font-size:12px; width:auto; display:inline-block; margin-top:0; background:#D32F2F;" onclick="alert('Rejected!')">Reject</button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <h2 data-i18n="doc_approvals" style="color:var(--warning); margin-top: 30px;">Document Approvals</h2>
+                    <div style="margin-top:25px; background:var(--card-bg); padding:25px; border-radius:15px; box-shadow:0 10px 20px rgba(0,0,0,0.02); border:1px solid var(--border-color);">
+                        <table style="width:100%; text-align:left; border-collapse: collapse;">
+                            <thead>
+                                <tr style="border-bottom: 2px solid var(--border-color);">
+                                    <th data-i18n="col_user" style="padding:10px;">User</th>
+                                    <th data-i18n="col_filename" style="padding:10px;">File Name</th>
+                                    <th data-i18n="col_status" style="padding:10px;">Status</th>
+                                    <th data-i18n="col_action" style="padding:10px;">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="adminDocTableBody">
+                                <!-- Populated by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- All Approved Lands Section -->
+                    <div id="approvedLandsSection" class="approved-lands-section" style="margin-top:40px; padding-top: 20px; border-top: 2px dashed var(--border-color);">
+                        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:15px;">
+                            <h2 style="color:var(--success); margin:0;">
+                                <i class="fas fa-check-double" style="margin-right:10px;"></i><span data-i18n="approved_lands_title">All Approved Lands</span>
+                            </h2>
+                            <span id="approvedLandsCount" class="approved-count-badge" style="background:rgba(56,142,60,0.1); color:#388E3C; padding:6px 18px; border-radius:20px; font-size:13px; font-weight:700;">0 Records</span>
+                        </div>
+
+                        <!-- Search Bar for Approved Lands -->
+                        <div class="approved-search-wrapper" style="margin-top:20px;">
+                            <div style="position:relative;">
+                                <i class="fas fa-search" style="position:absolute; left:18px; top:50%; transform:translateY(-50%); color:#888; font-size:15px; z-index:2;"></i>
+                                <input type="text" id="approvedLandSearchInput" data-i18n-placeholder="approved_search_placeholder" placeholder="Search approved lands by user, title, or area..."
+                                    style="width:100%; padding:14px 18px 14px 48px; border:2px solid var(--border-color); border-radius:14px; font-size:15px; background:var(--card-bg); color:var(--text-dark); transition:all 0.3s; outline:none; font-family:'Outfit',sans-serif;">
+                                <i class="fas fa-times approved-search-clear" id="approvedSearchClear" style="position:absolute; right:18px; top:50%; transform:translateY(-50%); color:#888; font-size:14px; cursor:pointer; display:none; z-index:2; transition:color 0.2s;" title="Clear search"></i>
+                            </div>
+                        </div>
+
+                        <!-- Approved Lands Table -->
+                        <div class="approved-table-container" style="margin-top:20px; background:var(--card-bg); padding:25px; border-radius:15px; box-shadow:0 10px 20px rgba(0,0,0,0.02); border:1px solid var(--border-color); overflow-x:auto;">
+                            <table id="approvedLandsTable" style="width:100%; text-align:left; border-collapse:collapse; min-width:600px;">
+                                <thead>
+                                    <tr style="border-bottom:2px solid var(--border-color);">
+                                        <th style="padding:12px 10px; font-size:13px; text-transform:uppercase; letter-spacing:0.5px; color:#888;">#</th>
+                                        <th data-i18n="col_user" style="padding:12px 10px; font-size:13px; text-transform:uppercase; letter-spacing:0.5px; color:#888;">User</th>
+                                        <th data-i18n="col_land_title" style="padding:12px 10px; font-size:13px; text-transform:uppercase; letter-spacing:0.5px; color:#888;">Land Title</th>
+                                        <th data-i18n="col_area" style="padding:12px 10px; font-size:13px; text-transform:uppercase; letter-spacing:0.5px; color:#888;">Area</th>
+                                        <th data-i18n="col_status" style="padding:12px 10px; font-size:13px; text-transform:uppercase; letter-spacing:0.5px; color:#888;">Status</th>
+                                        <th data-i18n="col_details" style="padding:12px 10px; font-size:13px; text-transform:uppercase; letter-spacing:0.5px; color:#888;">Details</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="approvedLandsTableBody">
+                                    <tr><td colspan="6" style="text-align:center; padding:40px; color:#888;"><i class="fas fa-spinner fa-spin" style="font-size:24px; margin-bottom:10px; display:block;"></i>Loading approved lands...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <!-- Floating Chatbot -->
+    <div class="chatbot-widget">
+        <button class="chat-btn" id="chatToggle"><i class="fas fa-comment-dots"></i></button>
+        <div class="chat-window" id="chatWindow">
+            <div class="chat-header">
+                <img src="assets/logo.jpg" alt="Logo">
+                <span style="flex:1; font-weight:600;">Bhooraksha Assistant</span>
+                <button id="closeChat" style="background:transparent; border:none; color:white; cursor:pointer; font-size:18px;"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="chat-messages" id="chatMessages">
+                <div class="message bot" data-auto-msg="welcome">Namaste! I am the Bhooraksha Assistant. Ask me about your land rights, how to use the map, or check your application status.</div>
+                <div class="message bot" data-auto-msg="disclaimer" style="font-size:12px; color:var(--primary-orange); background:rgba(245,124,0,0.1); border:1px solid rgba(245,124,0,0.3);">Disclaimer: This is for awareness only, not legal advice.</div>
+            </div>
+            <div class="chat-input">
+                <button id="micBtn"><i class="fas fa-microphone"></i></button>
+                <input type="text" id="chatInput" placeholder="Speak or type a message...">
+                <button id="sendBtn"><i class="fas fa-paper-plane"></i></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Land Naming Modal -->
+    <div id="namingModal" class="modal-overlay hidden">
+        <div class="modal-card anim-pop-in">
+            <div class="modal-header">
+                <h3><i class="fas fa-edit"></i> <span data-i18n="name_your_land">Name Your Land</span></h3>
+                <button onclick="closeNamingModal()" class="close-btn">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="input-group">
+                    <label for="newLandTitle" data-i18n="land_title">Land Title</label>
+                    <input type="text" id="newLandTitle" placeholder="e.g., My Forest Plot A">
+                </div>
+                <div class="input-group">
+                    <label for="newLandDesc" data-i18n="description_label">Description</label>
+                    <textarea id="newLandDesc" rows="3" placeholder="Additional details about the land..." style="width:100%; padding:14px; border:2px solid var(--border-color); border-radius:12px; font-family:inherit; background:var(--card-bg); color:var(--text-dark);"></textarea>
+                </div>
+                <div style="display:flex; gap:10px; margin-top:20px;">
+                    <button id="saveNamingBtn" class="btn btn-primary" data-i18n="save_btn">Save Land</button>
+                    <button onclick="closeNamingModal()" class="btn btn-demo" style="background:#888;" data-i18n="cancel_btn">Cancel</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Edit Modal -->
+    <div id="adminEditModal" class="modal-overlay hidden">
+        <div class="modal-card anim-pop-in">
+            <div class="modal-header">
+                <h3><i class="fas fa-user-edit"></i> <span data-i18n="edit_land_details">Edit Land Details</span></h3>
+                <button onclick="closeAdminEditModal()" class="close-btn">&times;</button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="editLandId">
+                <div class="input-group">
+                    <label for="editLandTitle" data-i18n="land_title">Land Title</label>
+                    <input type="text" id="editLandTitle">
+                </div>
+                <div class="input-group">
+                    <label for="editLandArea" data-i18n="area_label">Area (Acres)</label>
+                    <input type="text" id="editLandArea">
+                </div>
+                <div class="input-group">
+                    <label for="editLandDesc" data-i18n="description_label">Description</label>
+                    <textarea id="editLandDesc" rows="3" style="width:100%; padding:14px; border:2px solid var(--border-color); border-radius:12px; font-family:inherit; background:var(--card-bg); color:var(--text-dark);"></textarea>
+                </div>
+                <div class="input-group">
+                    <label for="editLandStatus" data-i18n="col_status">Status</label>
+                    <select id="editLandStatus" style="width:100%; padding:14px; border:2px solid var(--border-color); border-radius:12px; background:var(--card-bg); color:var(--text-dark);">
+                        <option value="PENDING">PENDING</option>
+                        <option value="APPROVED">APPROVED</option>
+                        <option value="REJECTED">REJECTED</option>
+                    </select>
+                </div>
+                <div style="display:flex; gap:10px; margin-top:20px;">
+                    <button id="updateLandBtn" class="btn btn-primary" data-i18n="update_btn">Update Details</button>
+                    <button onclick="closeAdminEditModal()" class="btn btn-demo" style="background:#888;" data-i18n="cancel_btn">Cancel</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.draw/1.0.4/leaflet.draw.js"></script>
+    <script src="js/i18n.js?v=22"></script>
+    <script src="js/app.js?v=22"></script>
+    <script src="js/map.js?v=15"></script>
+    <script src="js/chatbot.js?v=15"></script>
+    <script>
+        // Global variables for charts so we can update them in app.js
+        window.trendChartInstance = null;
+        window.statusChartInstance = null;
+        
+        document.addEventListener('DOMContentLoaded', () => {
+            const trendCtx = document.getElementById('trendChart').getContext('2d');
+            window.trendChartInstance = new Chart(trendCtx, {
+                type: 'line',
+                data: {
+                    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul'],
+                    datasets: [{
+                        label: 'Lands Marked',
+                        data: [65, 80, 120, 150, 130, 180, 0], // Updated dynamically
+                        borderColor: '#2E7D32',
+                        backgroundColor: 'rgba(46, 125, 50, 0.1)',
+                        borderWidth: 2,
+                        fill: true,
+                        tension: 0.4
+                    }]
+                },
+                options: { maintainAspectRatio: false, plugins: { legend: { display: false } } }
+            });
+
+            const statusCtx = document.getElementById('statusChart').getContext('2d');
+            window.statusChartInstance = new Chart(statusCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Approved', 'Pending', 'Rejected'],
+                    datasets: [{
+                        data: [0, 0, 0], // Updated dynamically
+                        backgroundColor: ['#388E3C', '#FFA000', '#D32F2F'],
+                        borderWidth: 0
+                    }]
+                },
+                options: { maintainAspectRatio: false }
+            });
+            
+            // Trigger initial chart render
+            if(typeof window.updateDashboardStats === 'function') {
+                window.updateDashboardStats();
+            }
+
+            // Re-apply saved language so chart labels translate immediately
+            const savedLang = localStorage.getItem('lang') || 'en';
+            if (savedLang !== 'en' && typeof setLanguage === 'function') {
+                setLanguage(savedLang);
+            }
+        });
+    </script>
+</body>
+</html>

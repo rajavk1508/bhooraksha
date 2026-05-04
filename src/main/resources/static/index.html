@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bhooraksha – Tribal Forest Rights Mapping</title>
+    <link rel="stylesheet" href="css/style.css?v=15">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="login-body">
+    <div class="login-container">
+        <div class="login-left anim-slide-left">
+            <div class="logo-area">
+                <div class="logo"><img src="assets/logo.jpg" alt="Bhooraksha Logo" style="width:100%; height:100%; border-radius:50%; object-fit:cover;"></div>
+                <h1 data-i18n="brand_name">Bhooraksha</h1>
+                <p data-i18n="tagline">Tribal Forest Rights Mapping System</p>
+            </div>
+            <div class="gov-text">
+                <p><i class="fas fa-shield-alt"></i> <span data-i18n="protect_text">Protecting Land. Empowering Communities.</span></p>
+            </div>
+        </div>
+        <div class="login-right anim-fade-up delay-1">
+            <div class="login-card" id="loginCard">
+                <h2 data-i18n="login_title">Official Portal Login</h2>
+                <div class="login-tabs">
+                    <button class="active" id="tabUser" data-i18n="tab_user">User Login</button>
+                    <button id="tabAdmin" data-i18n="tab_admin">Admin Login</button>
+                </div>
+                <form id="loginForm">
+                    <div class="input-group">
+                        <label for="username" data-i18n="username">Username</label>
+                        <input type="text" id="username" required>
+                    </div>
+                    <div class="input-group">
+                        <label for="password" data-i18n="password">Password</label>
+                        <div class="password-wrapper">
+                            <input type="password" id="password" required>
+                            <i class="fas fa-eye password-toggle" id="togglePassword"></i>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary" data-i18n="login_btn">Login</button>
+                </form>
+                
+                <div class="divider">
+                    <span>OR</span>
+                </div>
+                
+                <button type="button" id="demoModeBtn" class="btn btn-demo">
+                    <i class="fas fa-rocket"></i> <span data-i18n="demo_mode">Enter Demo Mode</span>
+                </button>
+                
+                <div class="signup-link">
+                    <p><span data-i18n="new_registration">New registration?</span> <a href="#" id="showSignup" data-i18n="apply_rights">Apply for Rights</a></p>
+                </div>
+            </div>
+
+            <!-- Signup Form (Hidden by default) -->
+            <div class="login-card" id="signupCard" style="display: none;">
+                <h2><i class="fas fa-user-plus" style="margin-right:8px; color:var(--primary-green);"></i><span data-i18n="create_account">Create Account</span></h2>
+                <form id="signupForm">
+                    <div class="input-group">
+                        <label for="signupFullName" data-i18n="full_name">Full Name</label>
+                        <input type="text" id="signupFullName" data-i18n-placeholder="full_name_placeholder" placeholder="Enter your full name" required>
+                    </div>
+                    <div class="input-group">
+                        <label for="signupUsername" data-i18n="username">Username</label>
+                        <input type="text" id="signupUsername" data-i18n-placeholder="choose_username" placeholder="Choose a username" required>
+                    </div>
+                    <div class="input-group">
+                        <label for="signupPassword" data-i18n="password">Password</label>
+                        <div class="password-wrapper">
+                            <input type="password" id="signupPassword" data-i18n-placeholder="create_password" placeholder="Create a password" required minlength="4">
+                            <i class="fas fa-eye password-toggle" id="toggleSignupPassword"></i>
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label for="signupIdType" data-i18n="id_type">ID Type</label>
+                        <select id="signupIdType" required>
+                            <option value="" data-i18n="select_id">Select ID Type</option>
+                            <option value="voter" data-i18n="voter_id">Voter ID</option>
+                            <option value="driving" data-i18n="driving_license">Driving License</option>
+                            <option value="other" data-i18n="other_id">Other Official ID (No Aadhaar)</option>
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <label for="signupIdNumber" data-i18n="id_number">ID Number</label>
+                        <input type="text" id="signupIdNumber" data-i18n-placeholder="enter_id" placeholder="Enter your ID number" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary"><i class="fas fa-user-check" style="margin-right:8px;"></i><span data-i18n="create_account">Create Account</span></button>
+                    <div class="signup-link" style="margin-top:15px;">
+                        <p><span data-i18n="have_account">Already have an account?</span> <a href="#" id="showLogin" data-i18n="login_here">Login here</a></p>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="lang-switcher">
+        <button onclick="setLanguage('en')" class="active" id="lang-en">EN</button>
+        <button onclick="setLanguage('te')" id="lang-te">తెలు</button>
+        <button onclick="setLanguage('hi')" id="lang-hi">हिंदी</button>
+    </div>
+
+    <script src="js/i18n.js?v=22"></script>
+    <script src="js/app.js?v=22"></script>
+</body>
+</html>
